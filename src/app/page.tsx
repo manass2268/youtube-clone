@@ -83,11 +83,7 @@ function MainContent() {
           )}
 
           {/* Search Results Header */}
-          {searchQuery && !isChannelView && (
-            <div className="px-6 pt-4 pb-2 text-lg font-bold border-b border-gray-200 dark:border-[#272727]">
-              Results for "{searchQuery}"
-            </div>
-          )}
+          Results for &quot;{searchQuery}&quot;
 
           {/* Video Grid & Content */}
           {loading ? (

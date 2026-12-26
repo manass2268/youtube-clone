@@ -1,6 +1,6 @@
-import NextAuth, { User } from "next-auth"; // User type yahan import add kiya hai
+import NextAuth, { User } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
-import { supabase } from "@/lib/supabase"; 
+import { sql } from "@/lib/db";
 
 export const authOptions = {
   providers: [
@@ -16,26 +16,21 @@ export const authOptions = {
   ],
   secret: process.env.NEXTAUTH_SECRET,
   callbacks: {
-    // Yahan { user } ko explicitly type assign kar diya hai
     async signIn({ user }: { user: User }) {
       if (user.email) {
-        const { error } = await supabase
-          .from("users")
-          .upsert(
-            {
-              email: user.email,
-              name: user.name,
-              image: user.image,
-            },
-            { onConflict: "email" } 
-          );
-
-        if (error) {
-          console.error("Supabase Insert Error:", error);
-          return false; 
+        try {
+          await sql`
+            INSERT INTO users (email, name, image)
+            VALUES (${user.email}, ${user.name}, ${user.image})
+            ON CONFLICT (email)
+            DO UPDATE SET name = EXCLUDED.name, image = EXCLUDED.image;
+          `;
+        } catch (error) {
+          console.error("Neon DB Insert Error:", error);
+          return false;
         }
       }
-      return true; 
+      return true;
     },
   },
 };

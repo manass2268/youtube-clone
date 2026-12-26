@@ -1,6 +1,6 @@
 import NextAuth, { User } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
-import { sql } from "@/lib/db";
+import { sql } from "@/lib/supabase";
 
 export const authOptions = {
   providers: [

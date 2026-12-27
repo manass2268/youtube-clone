@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, Suspense } from 'react';
@@ -10,18 +9,22 @@ import VideoGrid from '../components/VideoGrid';
 import SkeletonVideo from '../components/SkeletonVideo';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2 } from "lucide-react";
-import { useSession } from "next-auth/react";
+import { useAuth } from "../components/AuthProvider";
 import { useYouTubeData } from '../hooks/useYouTubeData';
 import { formatViews, parseDuration, timeAgo } from '../utils/helpers';
 
-const CATEGORIES = ["All", "Subscriptions", "Liked Videos", "Gaming", "Live", "Music", "Techno Gamerz", "CarryMinati", "Physics Wallah", "Tech Burner", "Python", "Next.js", "React", "Cricket"];
+const CATEGORIES = [
+  "All", "Subscriptions", "Liked Videos", "Gaming", "Live", "Music",
+  "Techno Gamerz", "CarryMinati", "Physics Wallah", "Tech Burner",
+  "Python", "Next.js", "React", "Cricket"
+];
 
 function MainContent() {
-  const { data: session } = useSession();
+  const { user } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [activeTab, setActiveTab] = useState("Home"); 
-  
+  const [activeTab, setActiveTab] = useState("Home");
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const urlSearchQuery = searchParams.get('search');
@@ -54,36 +57,32 @@ function MainContent() {
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-white dark:bg-[#0f0f0f] text-black dark:text-[#f1f1f1] font-sans">
       <Header toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} onSearch={handleSearchTrigger} />
-      
+
       <div className="flex flex-1 overflow-hidden">
         <Sidebar isOpen={isSidebarOpen} activeTab={activeTab} setActiveTab={setActiveTab} />
-        
+
         <main onScroll={handleScroll} className="flex-1 overflow-y-auto bg-white dark:bg-[#0f0f0f] custom-scrollbar">
-          
           {/* Categories - Hide private categories if not logged in */}
           {!isChannelView && (
             <div className="sticky top-0 bg-white/95 dark:bg-[#0f0f0f]/95 z-40 py-3 px-4 sm:px-6 flex items-center gap-3 overflow-x-auto scrollbar-none">
               {CATEGORIES.map((cat) => {
-                if (!session && (cat === "Subscriptions" || cat === "Liked Videos")) return null;
+                if (!user && (cat === "Subscriptions" || cat === "Liked Videos")) return null;
                 return (
                   <button
                     key={cat}
                     onClick={() => { setSelectedCategory(cat); router.push('/'); }}
                     className={`px-3 py-1.5 rounded-lg text-[14px] font-medium whitespace-nowrap transition-colors ${
                       selectedCategory === cat && !searchQuery
-                        ? "bg-black dark:bg-[#f1f1f1] text-white dark:text-[#0f0f0f]" 
+                        ? "bg-black dark:bg-[#f1f1f1] text-white dark:text-[#0f0f0f]"
                         : "bg-gray-100 dark:bg-[#272727] hover:bg-gray-200 dark:hover:bg-[#3f3f3f] text-black dark:text-[#f1f1f1]"
                     }`}
                   >
                     {cat}
                   </button>
-                )
+                );
               })}
             </div>
           )}
-
-      
-         
 
           {/* Video Grid & Content */}
           {loading ? (
@@ -93,16 +92,16 @@ function MainContent() {
           ) : (
             <div className="pb-16 pt-2">
               {isChannelView && channelInfo ? (
-                <ChannelView 
-                  channelInfo={channelInfo} videos={videos} 
-                  onVideoClick={handleVideoClick} formatViews={formatViews} 
-                  parseDuration={parseDuration} timeAgo={timeAgo} 
+                <ChannelView
+                  channelInfo={channelInfo} videos={videos}
+                  onVideoClick={handleVideoClick} formatViews={formatViews}
+                  parseDuration={parseDuration} timeAgo={timeAgo}
                 />
               ) : (
                 <>
-                  <VideoGrid 
-                    videos={videos.slice(0, 8)} onVideoClick={handleVideoClick} 
-                    formatViews={formatViews} parseDuration={parseDuration} timeAgo={timeAgo} 
+                  <VideoGrid
+                    videos={videos.slice(0, 8)} onVideoClick={handleVideoClick}
+                    formatViews={formatViews} parseDuration={parseDuration} timeAgo={timeAgo}
                   />
                   {!searchQuery && selectedCategory !== "Subscriptions" && selectedCategory !== "Liked Videos" && (
                     <>
@@ -110,9 +109,9 @@ function MainContent() {
                       {shorts.length > 0 && <div className="h-1 w-full bg-gray-200 dark:bg-[#272727] mb-8 mt-2"></div>}
                     </>
                   )}
-                  <VideoGrid 
-                    videos={videos.slice(8)} onVideoClick={handleVideoClick} 
-                    formatViews={formatViews} parseDuration={parseDuration} timeAgo={timeAgo} 
+                  <VideoGrid
+                    videos={videos.slice(8)} onVideoClick={handleVideoClick}
+                    formatViews={formatViews} parseDuration={parseDuration} timeAgo={timeAgo}
                   />
                   {isFetchingMore && (
                     <div className="flex justify-center items-center py-8">

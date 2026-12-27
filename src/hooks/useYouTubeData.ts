@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useSession } from "next-auth/react";
+import { useAuth } from "../components/AuthProvider";
 
 const CACHE_TTL = 10 * 60 * 1000; // 10 minutes cache
 
@@ -32,7 +32,7 @@ export function useYouTubeData(
   activeTab: string,
   urlSearchQuery: string | null
 ) {
-  const { data: session, status } = useSession();
+  const { accessToken, loading: authLoading } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [videos, setVideos] = useState<any[]>([]);
   const [shorts, setShorts] = useState<any[]>([]);
@@ -45,8 +45,6 @@ export function useYouTubeData(
   // Prevent duplicate simultaneous fetches (Strict Mode / rapid clicks)
   const lastFetchKeyRef = useRef<string>("");
   const isFetchingRef = useRef<boolean>(false);
-
-  const accessToken = (session as any)?.accessToken || "";
 
   const enrichVideosWithChannels = async (items: any[], alreadyHasDetails = false) => {
     const API_KEY = process.env.NEXT_PUBLIC_YOUTUBE_API_KEY;
@@ -227,7 +225,7 @@ export function useYouTubeData(
   }, [selectedCategory, accessToken]);
 
   useEffect(() => {
-    if (status === "loading") return;
+    if (authLoading) return;
 
     const currentKey = `${selectedCategory}|${activeTab}|${urlSearchQuery || ""}|${accessToken ? "auth" : "guest"}`;
     if (lastFetchKeyRef.current === currentKey) return;
@@ -241,7 +239,7 @@ export function useYouTubeData(
       setNextPageToken("");
       fetchYouTubeData();
     }
-  }, [selectedCategory, activeTab, urlSearchQuery, accessToken, status, fetchYouTubeData]);
+  }, [selectedCategory, activeTab, urlSearchQuery, accessToken, authLoading, fetchYouTubeData]);
 
   return {
     searchQuery, setSearchQuery,

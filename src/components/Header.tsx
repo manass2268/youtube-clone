@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Menu, Search, Mic, Video, Bell, User as UserIcon, MoreVertical } from 'lucide-react';
-import { useSession, signIn, signOut } from "next-auth/react";
+import { useAuth } from "./AuthProvider";
 import { useRouter } from 'next/navigation';
 import { Oswald } from 'next/font/google'; // Real YouTube font jaisa look dene ke liye
 
@@ -14,7 +14,7 @@ interface HeaderProps {
 }
 
 export default function Header({ toggleSidebar, onSearch }: HeaderProps) {
-  const { data: session } = useSession();
+  const { user, signInWithGoogle, logout } = useAuth();
   const [inputVal, setInputVal] = useState("");
   const router = useRouter();
 
@@ -71,7 +71,7 @@ export default function Header({ toggleSidebar, onSearch }: HeaderProps) {
 
       {/* Right: Actions */}
       <div className="flex items-center gap-2">
-        {session ? (
+        {user ? (
           <>
             <button className="p-2 hover:bg-gray-100 dark:hover:bg-[#272727] rounded-full hidden sm:block">
               <Video className="w-6 h-6 stroke-[1.5]" />
@@ -80,14 +80,21 @@ export default function Header({ toggleSidebar, onSearch }: HeaderProps) {
               <Bell className="w-6 h-6 stroke-[1.5]" />
               <span className="absolute top-1.5 right-1.5 bg-[#FF0000] text-white text-[10px] font-bold px-1 rounded-full border-2 border-[#0f0f0f]">9+</span>
             </button>
-            <img src={session.user?.image || ""} alt="Profile" onClick={() => signOut()} className="w-8 h-8 rounded-full cursor-pointer object-cover ml-2" />
+            <img
+              src={user.photoURL || ""}
+              alt={user.displayName || "Profile"}
+              title="Click to Sign Out"
+              referrerPolicy="no-referrer"
+              onClick={logout}
+              className="w-8 h-8 rounded-full cursor-pointer object-cover ml-2"
+            />
           </>
         ) : (
           <div className="flex items-center gap-1 sm:gap-3">
             <button className="p-2 hover:bg-gray-100 dark:hover:bg-[#272727] rounded-full hidden sm:block">
               <MoreVertical className="w-5 h-5 text-gray-600 dark:text-[#f1f1f1]" />
             </button>
-            <button onClick={() => signIn("google")} className="flex items-center gap-2 border border-gray-300 dark:border-[#303030] text-blue-600 dark:text-[#3ea6ff] px-3 py-1.5 rounded-full text-sm font-medium hover:bg-blue-50 dark:hover:bg-[#263850] transition-colors">
+            <button onClick={signInWithGoogle} className="flex items-center gap-2 border border-gray-300 dark:border-[#303030] text-blue-600 dark:text-[#3ea6ff] px-3 py-1.5 rounded-full text-sm font-medium hover:bg-blue-50 dark:hover:bg-[#263850] transition-colors">
               <UserIcon className="w-5 h-5" />
               <span>Sign in</span>
             </button>

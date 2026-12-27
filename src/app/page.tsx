@@ -82,8 +82,8 @@ function MainContent() {
             </div>
           )}
 
-          {/* Search Results Header */}
-          Results for &quot;{searchQuery}&quot;
+      
+         
 
           {/* Video Grid & Content */}
           {loading ? (
